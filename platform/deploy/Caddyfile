@@ -1,0 +1,7 @@
+# TLS and the public port. Caddy gets and renews the certificate for the name below by itself.
+agents.example.com {
+	reverse_proxy 127.0.0.1:8080 {
+		# Live event streams must reach the app as they are written, not when a buffer fills.
+		flush_interval -1
+	}
+}

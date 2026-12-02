@@ -1,0 +1,16 @@
+[Unit]
+Description=Cloud Agents VPS service (runs each sandbox as a Docker container)
+After=docker.service
+Requires=docker.service
+
+[Service]
+# Needs the Docker socket, which is root on this machine. It listens on loopback only and wants its token on every
+# call. NO_TUNNEL: the platform is on this same server, so no relay is used.
+Environment=DATA_DIR=/var/lib/cloudagents-vps NO_TUNNEL=1
+ExecStart=/usr/local/bin/node /opt/cloudagents/gui/apps/vps/dist/main.js
+Restart=on-failure
+RestartSec=2
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

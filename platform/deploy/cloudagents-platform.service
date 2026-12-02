@@ -1,0 +1,23 @@
+[Unit]
+Description=Cloud Agents platform (accounts, sandbox gateway, saved history)
+After=network-online.target cloudagents-vps.service
+Wants=network-online.target
+
+[Service]
+# An account of its own, with no Docker rights: only the VPS service touches Docker.
+User=cloudagents
+Group=cloudagents
+EnvironmentFile=/etc/cloudagents/platform.env
+WorkingDirectory=/opt/cloudagents/platform
+ExecStart=/usr/local/bin/node src/main.ts
+Restart=on-failure
+RestartSec=2
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/cloudagents
+
+[Install]
+WantedBy=multi-user.target
