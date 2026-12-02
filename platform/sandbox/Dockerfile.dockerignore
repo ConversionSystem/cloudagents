@@ -1,0 +1,7 @@
+# The image needs only Core's sources and its start script. Everything else (the app, build output) stays out.
+*
+!core/Cargo.toml
+!core/Cargo.lock
+!core/build.rs
+!core/src
+!core/install/sandbox-start.sh

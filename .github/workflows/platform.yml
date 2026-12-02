@@ -1,0 +1,38 @@
+name: Platform
+
+on:
+  push:
+    branches: [main]
+    paths: ['platform/**', 'core/src/**', 'core/Cargo.*', '.github/workflows/platform.yml']
+  pull_request:
+    paths: ['platform/**', 'core/src/**', 'core/Cargo.*', '.github/workflows/platform.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      # The platform's tests run against the real Core, so it is built first.
+      - name: Build Core
+        working-directory: core
+        run: |
+          rustup default stable
+          cargo build --locked
+      - name: Platform checks
+        working-directory: platform
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
